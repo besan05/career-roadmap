@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" fill="none"><style>.lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink 4.5s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.lid{animation:none}}</style>
+<!-- fluffy tail, like hers -->
+<path d="M126 208 C 160 222, 186 206, 176 178" stroke="#5B6170" stroke-width="22" stroke-linecap="round"/>
+<path d="M176 182 C 180 170, 174 160, 166 158" stroke="#3C414D" stroke-width="20" stroke-linecap="round"/>
+<!-- round fluffy body, standing on its back legs -->
+<path d="M64 120 C 48 168, 56 212, 100 220 C 144 212, 152 168, 136 120 Z" fill="#5B6170"/>
+<path d="M80 118 C 68 162, 74 204, 100 210 C 126 204, 132 162, 120 118 Z" fill="#FFFFFF"/>
+<path d="M86 150 q6 4 4 10 M114 150 q-6 4 -4 10 M98 170 q4 4 4 9 M90 188 q4 3 3 8" stroke="#E4E6EC" stroke-width="2.5" stroke-linecap="round"/>
+<ellipse cx="80" cy="222" rx="16" ry="8" fill="#FFFFFF" stroke="#E4E6EC"/><ellipse cx="120" cy="222" rx="16" ry="8" fill="#FFFFFF" stroke="#E4E6EC"/>
+<!-- collar with a little tomato -->
+<path d="M66 122 q34 14 68 0" stroke="#3F5FD0" stroke-width="7" stroke-linecap="round"/>
+<circle cx="100" cy="134" r="7.5" fill="#E5483E"/><path d="M96 128 q4 -3 8 0 q-4 2 -8 0z" fill="#2E9C77"/><circle cx="97.5" cy="132" r="1.6" fill="#fff" fill-opacity=".7"/>
+<!-- head -->
+<g transform="translate(36 2) scale(2)">
+<path d="M13 28 L14 8 L28 18 Z" fill="#5B6170"/><path d="M51 28 L50 8 L36 18 Z" fill="#5B6170"/>
+<path d="M16.5 22 L17 12.5 L24 17.5 Z" fill="#F2C4C0"/><path d="M47.5 22 L47 12.5 L40 17.5 Z" fill="#F2C4C0"/>
+<ellipse cx="32" cy="35" rx="21" ry="18" fill="#5B6170"/>
+<path d="M27 17.5 q5 -2 10 0 l-2.5 14 q-2.5 3 -5 0 z" fill="#FFFFFF"/>
+<path d="M18 26 q3 -3 7 -2 M46 26 q-3 -3 -7 -2" stroke="#3C414D" stroke-width="2" stroke-linecap="round"/>
+<path d="M18 44 q14 14 28 0 q-3 -9 -14 -11 q-11 2 -14 11z" fill="#FFFFFF"/>
+<circle cx="23.5" cy="33" r="7.2" fill="#FFFFFF" fill-opacity=".5" stroke="#1B2340" stroke-width="2.8"/>
+<circle cx="40.5" cy="33" r="7.2" fill="#FFFFFF" fill-opacity=".5" stroke="#1B2340" stroke-width="2.8"/>
+<path d="M30.7 32.5 q1.3 -1.5 2.6 0" stroke="#1B2340" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="24" cy="33.5" r="3.4" fill="#C9C24E"/><circle cx="41" cy="33.5" r="3.4" fill="#C9C24E"/>
+<circle cx="24" cy="33.7" r="1.9" fill="#1B2340"/><circle cx="41" cy="33.7" r="1.9" fill="#1B2340"/>
+<circle cx="25" cy="32.6" r=".8" fill="#fff"/><circle cx="42" cy="32.6" r=".8" fill="#fff"/><ellipse class="lid" cx="24" cy="33.5" rx="4.2" ry="4.4" fill="#5B6170"/><ellipse class="lid" cx="41" cy="33.5" rx="4.2" ry="4.4" fill="#5B6170"/>
+<path d="M30 41 h4 l-2 2.4 z" fill="#9C6B66"/>
+<path d="M32 43.4 v1.4 M32 44.8 q-2 2 -4 .6 M32 44.8 q2 2 4 .6" stroke="#1B2340" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+<path d="M21 43 l-8 -1.5 M21 45.5 l-8 1 M43 43 l8 -1.5 M43 45.5 l8 1" stroke="#1B2340" stroke-opacity=".45" stroke-width="1" stroke-linecap="round"/>
+</g>
+<!-- book in the left paw -->
+<g transform="rotate(-8 48 158)">
+<path d="M20 138 h28 v40 h-28 z" fill="#FFFFFF" stroke="#3F5FD0" stroke-width="4" stroke-linejoin="round"/>
+<path d="M48 138 h28 v40 h-28 z" fill="#FFFFFF" stroke="#3F5FD0" stroke-width="4" stroke-linejoin="round"/>
+<path d="M26 148 h16 M26 155 h16 M26 162 h12 M54 148 h16 M54 155 h16 M54 162 h10" stroke="#B9CCF5" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+<ellipse cx="50" cy="172" rx="10" ry="8" fill="#FFFFFF" stroke="#E4E6EC"/>
+<!-- pencil in the right paw -->
+<g transform="rotate(35 150 148)">
+<rect x="143" y="102" width="14" height="62" rx="2" fill="#FFD166" stroke="#E0A800" stroke-width="1.5"/>
+<rect x="143" y="96" width="14" height="10" rx="3" fill="#F7A9A0"/>
+<rect x="143" y="104" width="14" height="4" fill="#B9CCF5"/>
+<path d="M143 164 l7 14 l7 -14 z" fill="#F6D9B5"/><path d="M147.5 173 l2.5 5 l2.5 -5 z" fill="#1B2340"/>
+</g>
+<ellipse cx="146" cy="158" rx="10" ry="8" fill="#FFFFFF" stroke="#E4E6EC"/>
+</svg>

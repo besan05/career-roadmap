@@ -90,3 +90,29 @@ def is_valid_link(url):
         return False
     parts = urlsplit(url)
     return parts.scheme in ("http", "https") and "." in parts.netloc
+
+
+# The cat mascot walks the road with the student. Its lines are fixed
+# text, never AI output, and never mention jobs or interviews (N2).
+MASCOT_NAME = "Tomi"
+
+
+def mascot_line(state, just_finished_day=None):
+    if state is None:
+        return "Hi! Paste a job posting and I'll help you turn it into a plan."
+    if state["finished"]:
+        return "We made it to the finish flag! Look at everything you built."
+    if just_finished_day:
+        left = 10 - state["completed"]
+        return (f"Day {just_finished_day} done! Only {left} "
+                f"{'day' if left == 1 else 'days'} to the finish flag.")
+    completed = state["completed"]
+    if completed == 0:
+        return ("Hi! I'll walk this road with you. Each day takes about 30 "
+                "minutes and opens the next one when you submit a link to "
+                "your work. Day 1 is the easiest, let's go!")
+    if completed <= 3:
+        return "Nice start! Small steps every day add up to a real project."
+    if completed <= 6:
+        return "You're in the middle of the road now. Keep going!"
+    return f"The finish flag is close: {10 - completed} days left."

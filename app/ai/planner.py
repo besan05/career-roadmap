@@ -7,6 +7,7 @@ anything is saved; the student never sees raw AI output.
 
 import json
 import logging
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -84,8 +85,19 @@ def _parse(text):
         return None
 
 
+GOAL_OPENING = re.compile(
+    r"^\s*by (the end of )?day 10,?\s*(you will|you'll) have( built)?\s*",
+    re.IGNORECASE,
+)
+
+
 def _normalise(answer):
-    """Accept "day": "3" as 3; everything else is left for the check."""
+    """Accept "day": "3" as 3, and drop a "By day 10, you will have"
+    opening from the goal, because the Roadmap already shows that label.
+    Everything else is left for the check."""
+    if isinstance(answer, dict) and isinstance(answer.get("project_goal"), str):
+        goal = GOAL_OPENING.sub("", answer["project_goal"]).strip()
+        answer["project_goal"] = goal[:1].upper() + goal[1:]
     if not isinstance(answer, dict) or not isinstance(answer.get("days"), list):
         return answer
     for day in answer["days"]:
@@ -97,7 +109,11 @@ def _normalise(answer):
 
 def _fake_answer(prompt):
     """AI_MODE=fake: saved answers, so local work never calls a real AI
-    or needs a key (tools.md). Short or non-IT text gets the refusal."""
+    or needs a key (tools.md). Short or non-IT text gets the refusal.
+    FAKE_AI_DELAY (seconds, dev only) makes it feel like a real call."""
+    import os
+    import time
+    time.sleep(float(os.environ.get("FAKE_AI_DELAY", "0") or 0))
     posting = prompt.rsplit("<<<POSTING", 1)[-1]
     posting = posting.rsplit("POSTING>>>", 1)[0].lower()
     is_it = any(word in posting for word in (

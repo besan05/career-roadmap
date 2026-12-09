@@ -87,4 +87,5 @@ def _render(posting="", error=None, ai_failed=False):
         error=error, ai_failed=ai_failed,
         tries_left=_tries_left(g.current_user),
         max_length=MAX_POSTING_LENGTH,
+        mascot_line=progress.mascot_line(None),
     )

@@ -68,7 +68,9 @@ def _register_screens(app):
 
     @app.context_processor
     def current_user_in_templates():
-        return {"current_user": g.get("current_user")}
+        from .rules.progress import MASCOT_NAME
+        return {"current_user": g.get("current_user"),
+                "mascot_name": MASCOT_NAME}
 
     for blueprint in (auth.bp, plan.bp, roadmap.bp, creator.bp):
         app.register_blueprint(blueprint)

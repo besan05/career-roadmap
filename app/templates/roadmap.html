@@ -3,7 +3,7 @@
 {% block content %}
 {% set roadmap = state.roadmap %}
 <main class="wide">
-  <section class="band">
+  <section class="band reveal">
     <div class="band-text">
       <span class="eyebrow">Your target · {% if roadmap.source == 'posting' %}plan made from your job posting{% else %}from the {{ roadmap.role_title }} template{% endif %}</span>
       <h1>{{ roadmap.role_title }}</h1>
@@ -26,27 +26,54 @@
     <div class="ring" aria-label="{{ state.completed }} of 10 days done">
       <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
         <circle cx="60" cy="60" r="48" fill="none" stroke="#FFFFFF" stroke-width="12"/>
-        {% if state.completed %}<circle cx="60" cy="60" r="48" fill="none" stroke="#8E6BE8" stroke-width="12" stroke-linecap="round"
+        {% if state.completed %}<circle class="ring-progress" cx="60" cy="60" r="48" fill="none" stroke="#8E6BE8" stroke-width="12" stroke-linecap="round"
           stroke-dasharray="{{ (301.6 * state.completed / 10)|round(1) }} 301.6" transform="rotate(-90 60 60)"/>{% endif %}
         <text x="60" y="58" text-anchor="middle" font-family="Nunito, sans-serif" font-size="26" font-weight="900" fill="#1B2340">{{ state.completed }}/10</text>
         <text x="60" y="80" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13" font-weight="700" fill="#56607A">days done</text>
       </svg>
     </div>
-    <div style="flex:1 1 100%;display:flex;flex-direction:column;gap:4px">
-      <div class="journey">
-        {% for day in state.days %}<span class="{% if day.status == 'completed' %}done{% elif day.status == 'current' %}today{% endif %}"></span>{% endfor %}
-      </div>
-      <div class="journey-labels">{% for day in state.days %}<span>Day {{ day.number }}</span>{% endfor %}</div>
+    <div class="road-wrap">
+      <svg class="road" id="road" viewBox="0 0 1000 190" role="img"
+           aria-label="Your road: {{ state.completed }} of 10 days done"
+           data-statuses="{{ state.days|map(attribute='status')|join(',') }}"
+           data-from="{{ (just_finished or state.current_day or 10) }}"
+           data-to="{{ state.current_day or 10 }}"
+           data-just="{{ just_finished or '' }}">
+        <g aria-hidden="true">
+          <g class="road-cloud"><ellipse cx="120" cy="22" rx="26" ry="10" fill="#FFFFFF"/><ellipse cx="138" cy="16" rx="16" ry="10" fill="#FFFFFF"/></g>
+          <g class="road-cloud" style="animation-delay:-9s"><ellipse cx="560" cy="18" rx="24" ry="9" fill="#FFFFFF"/><ellipse cx="576" cy="12" rx="14" ry="9" fill="#FFFFFF"/></g>
+          <g class="road-tree"><rect x="186" y="118" width="5" height="16" rx="2" fill="#B08968"/><circle cx="188.5" cy="112" r="12" fill="#9FD8B9"/></g>
+          <g class="road-tree" style="animation-delay:-1.5s"><rect x="378" y="22" width="5" height="16" rx="2" fill="#B08968"/><circle cx="380.5" cy="16" r="11" fill="#7CC79B"/></g>
+          <g class="road-tree" style="animation-delay:-2.5s"><rect x="586" y="118" width="5" height="16" rx="2" fill="#B08968"/><circle cx="588.5" cy="112" r="12" fill="#9FD8B9"/></g>
+          <g class="road-tree" style="animation-delay:-.7s"><rect x="770" y="22" width="5" height="16" rx="2" fill="#B08968"/><circle cx="772.5" cy="16" r="11" fill="#7CC79B"/></g>
+          <g class="road-tree" style="animation-delay:-3s"><rect x="900" y="138" width="5" height="16" rx="2" fill="#B08968"/><circle cx="902.5" cy="132" r="12" fill="#9FD8B9"/></g>
+        </g>
+        <path id="road-path" class="road-base" d="M40 130 C 140 130, 140 50, 240 50 S 340 130, 440 130 S 540 50, 640 50 S 740 130, 840 130 S 930 60, 960 60"/>
+        <path id="road-done" class="road-done" d="M40 130 C 140 130, 140 50, 240 50 S 340 130, 440 130 S 540 50, 640 50 S 740 130, 840 130 S 930 60, 960 60"/>
+        <path class="road-line" d="M40 130 C 140 130, 140 50, 240 50 S 340 130, 440 130 S 540 50, 640 50 S 740 130, 840 130 S 930 60, 960 60"/>
+        <g id="road-stops"></g>
+        <g transform="translate(962 60)">
+          <path d="M0 0 V-44" stroke="#1B2340" stroke-width="3" stroke-linecap="round"/>
+          <rect x="0" y="-44" width="26" height="18" rx="2" fill="#FFFFFF" stroke="#1B2340" stroke-width="1.5"/>
+          <rect x="0" y="-44" width="6.5" height="9" fill="#1B2340"/><rect x="13" y="-44" width="6.5" height="9" fill="#1B2340"/>
+          <rect x="6.5" y="-35" width="6.5" height="9" fill="#1B2340"/><rect x="19.5" y="-35" width="6.5" height="9" fill="#1B2340"/>
+        </g>
+        <image id="road-cat" class="road-cat" href="{{ url_for('static', filename='cat-head.svg') }}" width="46" height="46" x="-23" y="-62"/>
+      </svg>
+      <noscript>
+        <div class="journey">{% for day in state.days %}<span class="{% if day.status == 'completed' %}done{% elif day.status == 'current' %}today{% endif %}"></span>{% endfor %}</div>
+      </noscript>
     </div>
   </section>
 
-  {% if state.completed == 0 and not notice %}
-  <div class="alert alert-ok">Your plan is ready. Each day takes about 30 minutes and unlocks the next one when you submit a link to your work. Start with day 1 below.</div>
-  {% endif %}
+  <div class="mascot-row reveal reveal-2">
+    <img class="mascot-head" src="{{ url_for('static', filename='cat-head.svg') }}" alt="{{ mascot_name }}, the Career Roadmap cat">
+    <div class="bubble{% if just_finished or state.finished %} celebrate{% endif %}" role="status"><strong>{{ mascot_name }}:</strong> {{ mascot_line }}</div>
+  </div>
   {% if notice %}<div class="alert alert-info" role="status">{{ notice }}</div>{% endif %}
 
   <div class="columns">
-    <section class="today-card">
+    <section class="today-card reveal reveal-3">
       {% if opened and opened.status == 'current' %}
         <span class="today-label">Today</span>
         <span class="hint">Day {{ opened.number }} · about 30 minutes</span>
@@ -89,7 +116,7 @@
       {% endif %}
     </section>
 
-    <nav class="days-list" aria-label="Your 10 days">
+    <nav class="days-list reveal reveal-3" aria-label="Your 10 days">
       <h3>Your 10 days</h3>
       {% for day in state.days %}
         {% if day.status == 'locked' %}
@@ -115,6 +142,77 @@
   {% endif %}
 </main>
 <script>
+(function () {
+  // The winding road: 10 stops spread evenly along the path, filled up
+  // to the student's progress, with the cat walking to today's stop.
+  var svg = document.getElementById("road");
+  if (!svg) { return; }
+  var path = document.getElementById("road-path");
+  var done = document.getElementById("road-done");
+  var stops = document.getElementById("road-stops");
+  var cat = document.getElementById("road-cat");
+  var statuses = svg.dataset.statuses.split(",");
+  var total = path.getTotalLength();
+  var NS = "http://www.w3.org/2000/svg";
+  var start = 30, end = total - 60;
+  function lengthAt(day) { return start + (end - start) * (day - 1) / 9; }
+  function pointAt(day) { return path.getPointAtLength(lengthAt(day)); }
+  var completed = statuses.filter(function (s) { return s === "completed"; }).length;
+  var reached = completed === 0 ? 0 : lengthAt(Math.min(completed + 1, 10));
+  if (completed === 10) { reached = total; }
+  done.style.strokeDasharray = "0 " + total;
+  window.setTimeout(function () {
+    done.style.transition = "stroke-dasharray 1.4s cubic-bezier(.45,0,.2,1)";
+    done.style.strokeDasharray = reached + " " + total;
+  }, 150);
+  statuses.forEach(function (status, index) {
+    var day = index + 1, p = pointAt(day);
+    var g = document.createElementNS(NS, "g");
+    var unlocked = svg.dataset.just && status === "current";
+    g.setAttribute("class", "road-stop " + status + (unlocked ? " unlocked" : ""));
+    g.setAttribute("transform", "translate(" + p.x + " " + p.y + ")");
+    var r = status === "current" ? 17 : 14;
+    var fill = status === "completed" ? "#2E9C77" : status === "current" ? "#3F5FD0" : "#FFFFFF";
+    g.innerHTML =
+      '<circle class="stop-dot" r="' + r + '" fill="' + fill + '" stroke="' +
+      (status === "locked" ? "#B9CCF5" : "#FFFFFF") + '" stroke-width="3"/>' +
+      (status === "completed"
+        ? '<path d="M-6 0l4 4 8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+        : '<text y="5" text-anchor="middle" style="font-size:13px;fill:' +
+          (status === "current" ? "#fff" : "#8A93AB") + '">' + day + '</text>') +
+      '<text y="' + (p.y > 90 ? 40 : -26) + '" text-anchor="middle">Day ' + day + '</text>' +
+      (status === "locked" ? "<title>Not yet! Finish today first</title>" : "");
+    stops.appendChild(g);
+  });
+  function placeCat(day) {
+    var p = pointAt(day);
+    cat.setAttribute("transform", "translate(" + p.x + " " + p.y + ")");
+  }
+  if (svg.dataset.just) {
+    // A small burst of colour on the day that was just finished.
+    var done_at = pointAt(parseInt(svg.dataset.just, 10));
+    var burst = document.createElementNS(NS, "g");
+    burst.setAttribute("class", "road-burst");
+    burst.setAttribute("transform", "translate(" + done_at.x + " " + done_at.y + ")");
+    var colors = ["#8E6BE8", "#3F5FD0", "#2E9C77", "#FFD166", "#E5483E"];
+    for (var i = 0; i < 14; i++) {
+      var angle = (Math.PI * 2 * i) / 14, dist = 34 + (i % 3) * 10;
+      var dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("r", 4); dot.setAttribute("fill", colors[i % colors.length]);
+      dot.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+      dot.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+      burst.appendChild(dot);
+    }
+    stops.appendChild(burst);
+    cat.classList.add("jump");
+  }
+  var from = parseInt(svg.dataset.from, 10), to = parseInt(svg.dataset.to, 10);
+  cat.style.transition = "none";
+  placeCat(from);
+  window.requestAnimationFrame(function () {
+    window.setTimeout(function () { cat.style.transition = ""; placeCat(to); }, 250);
+  });
+})();
 (function () {
   var form = document.getElementById("submit-form");
   if (!form) { return; }
