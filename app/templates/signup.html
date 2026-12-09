@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Sign up · Career Roadmap{% endblock %}
+{% block content %}
+<main class="auth">
+  <section class="auth-band">
+    <h1>10 days. 30 minutes a day. One real project.</h1>
+    <p>You get a plan of small daily tasks, all aimed at one project you can show.</p>
+    <ol class="steps">
+      <li><span class="step-number">1</span>Paste a real job posting, or pick a role</li>
+      <li><span class="step-number">2</span>Do one task of about 30 minutes a day</li>
+      <li><span class="step-number">3</span>Submit a link to your work to open the next day</li>
+    </ol>
+  </section>
+  <section class="auth-card">
+    <h2>Create your account</h2>
+    <form method="post" action="{{ url_for('auth.signup') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="field{% if errors.email %} has-error{% endif %}">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" value="{{ form.email }}" placeholder="you@example.com" autocomplete="email">
+          {% if errors.email %}<span class="field-error">{{ errors.email }}</span>{% endif %}
+        </div>
+        <div class="field{% if errors.password %} has-error{% endif %}">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password">
+          <span class="hint">At least 8 characters</span>
+          {% if errors.password %}<span class="field-error">{{ errors.password }}</span>{% endif %}
+        </div>
+        <div class="field{% if errors.invite_code %} has-error{% endif %}">
+          <label for="invite_code">Invite code</label>
+          <input id="invite_code" name="invite_code" value="{{ form.invite_code }}" placeholder="ABCD-EFGH-JKMN" autocomplete="off">
+          {% if errors.invite_code %}<span class="field-error">{{ errors.invite_code }}</span>{% endif %}
+        </div>
+        <div class="consent{% if errors.consent %} has-error{% endif %}">
+          We store your email, your plan, the job posting you paste, your links and when you submit them.
+          Only you and the person running this test can see them. Everything is deleted when the test ends.
+          <label class="check"><input type="checkbox" name="consent" value="yes"{% if form.consent %} checked{% endif %}> I agree</label>
+          {% if errors.consent %}<span class="field-error">{{ errors.consent }}</span>{% endif %}
+        </div>
+        <button type="submit" class="button" data-loading="Creating your account…">Sign up</button>
+      </div>
+    </form>
+    <span class="center">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></span>
+  </section>
+</main>
+{% endblock %}

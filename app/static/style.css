@@ -1,0 +1,117 @@
+/* "Sky & lilac" look (D67). Dark text on every background; colour is
+   never the only signal (ticks and locks carry the meaning too). */
+:root {
+  --page: #F4F8FF;
+  --text: #1B2340;
+  --muted: #56607A;
+  --sky: #DDEBFF;
+  --lilac: #F1E6FF;
+  --lilac-text: #3E1E7A;
+  --lilac-strong: #5326A6;
+  --blue: #3F5FD0;
+  --blue-dark: #233A8F;
+  --blue-soft: #8FA2E6;
+  --border: #DCE5F5;
+  --field: #C9D6F1;
+  --white: #FFFFFF;
+  --green: #2E9C77;
+  --green-text: #1F7A5A;
+  --green-soft: #EAF7F1;
+  --red-soft: #FCE6E6;
+  --red-border: #F2BDBD;
+  --red-text: #8A1C15;
+  --violet: #8E6BE8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: Nunito, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+a { color: var(--blue); }
+a:hover { color: var(--blue-dark); }
+h1, h2, h3 { margin: 0; font-weight: 900; line-height: 1.2; }
+
+/* Header */
+.site-header {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 16px; padding: 14px 32px;
+  background: var(--white); border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 900;
+  font-size: 19px; color: var(--text); text-decoration: none; }
+.brand-mark { width: 32px; height: 32px; }
+.role-pill { margin-left: 6px; background: #EADFFF; color: var(--lilac-strong);
+  font-size: 13px; font-weight: 800; padding: 2px 10px; border-radius: 999px; }
+
+/* Buttons and fields */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 26px; border: none; border-radius: 999px;
+  background: var(--blue); color: var(--white); font: inherit;
+  font-weight: 800; cursor: pointer; text-decoration: none;
+}
+.button:hover { background: var(--blue-dark); color: var(--white); }
+.button:disabled { background: var(--blue-soft); cursor: default; }
+.button-ghost {
+  background: var(--white); color: var(--text); border: 1px solid #D3DDF1;
+}
+.button-ghost:hover { background: var(--page); color: var(--text); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 800; }
+.field input, .field textarea {
+  min-height: 48px; padding: 10px 16px; border: 1px solid var(--field);
+  border-radius: 14px; background: var(--white); color: var(--text); font: inherit;
+}
+.field textarea { min-height: 220px; resize: vertical; }
+.field.has-error input, .field.has-error textarea { border-color: var(--red-text); }
+.field-error { color: var(--red-text); font-weight: 700; font-size: 15px; }
+.hint { color: var(--muted); font-size: 15px; }
+
+/* Messages */
+.alert {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px;
+  border-radius: 16px; font-weight: 600;
+}
+.alert-error { background: var(--red-soft); border: 1px solid var(--red-border);
+  color: var(--red-text); }
+.alert-ok { background: var(--green-soft); color: var(--green-text); }
+.alert-info { background: var(--lilac); color: var(--lilac-text); }
+
+/* Two-panel auth pages */
+.auth {
+  max-width: 1060px; margin: 0 auto; padding: 40px 24px 72px;
+  display: flex; flex-wrap: wrap; gap: 28px; align-items: stretch;
+}
+.auth-band {
+  flex: 1 1 340px; display: flex; flex-direction: column; gap: 18px;
+  justify-content: center; background: var(--sky); border-radius: 28px; padding: 36px;
+}
+.auth-band h1 { font-size: 36px; }
+.auth-band p { margin: 0; font-size: 18px; color: #2E3757; }
+.auth-card {
+  flex: 1 1 420px; display: flex; flex-direction: column; gap: 16px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 28px; padding: 34px;
+}
+.auth-card h2 { font-size: 28px; }
+.steps { margin: 0; padding: 0; list-style: none; display: flex;
+  flex-direction: column; gap: 12px; }
+.steps li { display: flex; gap: 12px; align-items: center; font-weight: 700; }
+.step-number { flex: none; width: 32px; height: 32px; border-radius: 999px;
+  background: var(--white); color: var(--blue); display: inline-flex;
+  align-items: center; justify-content: center; font-weight: 900; }
+.consent { background: var(--page); border-radius: 16px; padding: 14px 16px;
+  font-size: 15px; color: #2E3757; }
+.check { display: flex; gap: 10px; align-items: center; font-weight: 800; margin-top: 8px; }
+.check input { width: 20px; height: 20px; }
+.center { text-align: center; color: var(--muted); }
+
+/* Simple pages */
+.page { max-width: 880px; margin: 0 auto; padding: 48px 24px 72px;
+  display: flex; flex-direction: column; gap: 18px; }
+.panel { background: var(--white); border: 1px solid var(--border);
+  border-radius: 24px; padding: 28px; }

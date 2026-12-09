@@ -86,3 +86,73 @@ def create_user(email, password, role, is_demo=False, consented=False):
                 ),
             )
     return cursor.lastrowid
+
+
+def get_user_by_email(email):
+    with closing(get_connection()) as connection:
+        return connection.execute(
+            "SELECT * FROM users WHERE email = ?", (email,)
+        ).fetchone()
+
+
+def get_user_by_id(user_id):
+    with closing(get_connection()) as connection:
+        return connection.execute(
+            "SELECT * FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+
+
+class InviteCodeUnknown(Exception):
+    """No invite code has this hash."""
+
+
+class InviteCodeUsed(Exception):
+    """The invite code already made an account."""
+
+
+class EmailTaken(Exception):
+    """The email already has an account."""
+
+
+def create_student_with_invite(email, password, code_hash):
+    """Create a student account and mark its invite code used, in one
+    transaction, and return the new user's id.
+
+    R1: an invite code is marked used in the same step that creates the
+    account, so two people can never sign up with one code. Raises
+    InviteCodeUnknown, InviteCodeUsed or EmailTaken and saves nothing.
+    """
+    now = utc_now()
+    with closing(get_connection()) as connection:
+        with connection:
+            code = connection.execute(
+                "SELECT id, used_by FROM invite_codes WHERE code_hash = ?",
+                (code_hash,),
+            ).fetchone()
+            if code is None:
+                raise InviteCodeUnknown()
+            if code["used_by"] is not None:
+                raise InviteCodeUsed()
+            if connection.execute(
+                "SELECT 1 FROM users WHERE email = ?", (email,)
+            ).fetchone():
+                raise EmailTaken()
+
+            # R1b: ticking "I agree" is required, so consent is stored now.
+            cursor = connection.execute(
+                "INSERT INTO users"
+                " (email, password_hash, role, consented_at, created_at)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (email, generate_password_hash(password), STUDENT, now, now),
+            )
+            user_id = cursor.lastrowid
+            marked = connection.execute(
+                "UPDATE invite_codes SET used_by = ?, used_at = ?"
+                " WHERE id = ? AND used_by IS NULL",
+                (user_id, now, code["id"]),
+            )
+            if marked.rowcount != 1:
+                # Another sign-up used the code a moment ago: the whole
+                # transaction is rolled back, so no account is left.
+                raise InviteCodeUsed()
+    return user_id
