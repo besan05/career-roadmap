@@ -46,8 +46,8 @@ def read_columns(database_path, table):
     return {row[0] for row in rows}
 
 
-def test_placeholder_page_loads(app):
-    response = app.test_client().get("/")
+def test_log_in_page_loads(app):
+    response = app.test_client().get("/login")
 
     assert response.status_code == 200
     assert b"Career Roadmap" in response.data

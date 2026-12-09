@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Career Roadmap{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('auth.home') }}">
+      <svg class="brand-mark" aria-hidden="true" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="10" fill="#EADFFF"/><path d="M9 21l5-5 3.5 3.5L23 13" stroke="#5326A6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Career Roadmap</span>
+      {% if current_user and current_user.role == 'creator' %}<span class="role-pill">Creator</span>{% endif %}
+    </a>
+    {% if current_user %}
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="button button-ghost">Log out</button>
+    </form>
+    {% endif %}
+  </header>
+  {% block content %}{% endblock %}
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

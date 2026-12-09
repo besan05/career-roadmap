@@ -1,11 +1,13 @@
 """Career Roadmap: the Flask app factory."""
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, g, render_template
 from flask_wtf import CSRFProtect
+from flask_wtf.csrf import CSRFError
 
 from .cli import register_commands
 
@@ -30,6 +32,10 @@ def create_app(test_config=None):
         SECRET_KEY=os.environ.get("SECRET_KEY"),
         DATABASE_PATH=os.environ.get("DATABASE_PATH"),
         APP_ENV=os.environ.get("APP_ENV", "dev"),
+        # R2: a login lasts 7 days or until Log out.
+        PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
     )
     if test_config is not None:
         app.config.update(test_config)
@@ -43,20 +49,68 @@ def create_app(test_config=None):
     csrf.init_app(app)
     register_commands(app)
 
-    # Temporary placeholder so `flask run` shows something.
-    # Removed in ticket 06, when the real screens arrive.
-    @app.route("/")
-    def placeholder():
-        return (
-            "<!doctype html>"
-            "<html lang='en'><head><meta charset='utf-8'>"
-            "<title>Career Roadmap</title></head>"
-            "<body><h1>Career Roadmap</h1>"
-            "<p>The app is running. Screens arrive in later tickets.</p>"
-            "</body></html>"
-        )
+    if app.config["APP_ENV"] == "production":
+        # The live site is HTTPS only, so the cookie never travels in clear.
+        app.config["SESSION_COOKIE_SECURE"] = True
+
+    _register_screens(app)
+    _register_error_pages(app)
 
     return app
+
+
+def _register_screens(app):
+    from .routes import auth, creator, guard, plan
+
+    app.before_request(guard.load_current_user)
+
+    @app.context_processor
+    def current_user_in_templates():
+        return {"current_user": g.get("current_user")}
+
+    for blueprint in (auth.bp, plan.bp, creator.bp):
+        app.register_blueprint(blueprint)
+
+
+def _register_error_pages(app):
+    """Students never see a stack trace (rules.md section 8)."""
+
+    def error_page(heading, message, status):
+        return render_template(
+            "error.html", heading=heading, message=message
+        ), status
+
+    @app.errorhandler(CSRFError)
+    def form_expired(_error):
+        return error_page(
+            "This form has expired",
+            "Nothing was saved. Go back, reload the page and try again.",
+            400,
+        )
+
+    @app.errorhandler(403)
+    def not_allowed(_error):
+        return error_page(
+            "This page isn't for your account",
+            "Go back to your own page and carry on from there.",
+            403,
+        )
+
+    @app.errorhandler(404)
+    def not_found(_error):
+        return error_page(
+            "Page not found",
+            "This address doesn't exist. Go back to your plan.",
+            404,
+        )
+
+    @app.errorhandler(500)
+    def server_error(_error):
+        return error_page(
+            "Something went wrong on our side",
+            "Your work is safe. Try again in a minute.",
+            500,
+        )
 
 
 def _check_required_config(app):

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong · Career Roadmap{% endblock %}
+{% block content %}
+<main class="page" style="align-items:center;text-align:center;padding-top:80px">
+  <h1 style="font-size:32px">{{ heading }}</h1>
+  <p style="margin:0;font-size:18px;color:#2E3757">{{ message }}</p>
+  <a class="button" href="{{ url_for('auth.home') }}">Try again</a>
+</main>
+{% endblock %}

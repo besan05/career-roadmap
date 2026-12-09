@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Log in · Career Roadmap{% endblock %}
+{% block content %}
+<main class="auth">
+  <section class="auth-band">
+    <h1>Welcome back</h1>
+    <p>Your plan is waiting where you left it.</p>
+    <div class="alert alert-info">No dates, no deadlines. Each day opens when you submit the one before it.</div>
+  </section>
+  <section class="auth-card">
+    <h2>Log in</h2>
+    {% if error %}
+    <div class="alert alert-error" role="alert">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" value="{{ email }}" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password">
+        </div>
+        <button type="submit" class="button" data-loading="Logging in…">Log in</button>
+      </div>
+    </form>
+    <span class="center">Have an invite code? <a href="{{ url_for('auth.signup') }}">Sign up</a></span>
+  </section>
+</main>
+{% endblock %}
