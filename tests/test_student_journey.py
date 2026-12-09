@@ -20,7 +20,10 @@ def start(student, template_id="junior-frontend"):
     return student.post("/choose/template", data={"template_id": template_id})
 
 
-def submit(student, day, url="https://github.com/test01/portfolio"):
+def submit(student, day, url=None):
+    # Each day gets its own link by default: a repeated link is refused.
+    if url is None:
+        url = f"https://github.com/test01/portfolio/commit/day{day}"
     return student.post("/roadmap/submit", data={"day_number": day, "url": url})
 
 
@@ -293,3 +296,27 @@ def test_the_cat_celebrates_the_day_just_finished(student):
 
     assert "Day 1 done!" in first
     assert "Day 1 done!" not in again  # shown once only
+
+
+@pytest.mark.parametrize("again", [
+    "https://github.com/test01/portfolio",
+    "https://GitHub.com/test01/portfolio/",
+])
+def test_a_link_from_an_earlier_day_is_refused(app, student, again):
+    start(student)
+    submit(student, 1, "https://github.com/test01/portfolio")
+
+    response = submit(student, 2, again)
+
+    assert response.status_code == 400
+    assert b"already submitted this link on day 1" in response.data
+    assert len(query(app, "SELECT * FROM submissions")) == 1
+
+
+def test_a_different_link_in_the_same_repository_is_fine(app, student):
+    start(student)
+    submit(student, 1, "https://github.com/test01/portfolio")
+
+    response = submit(student, 2, "https://github.com/test01/portfolio/commit/a1b2")
+
+    assert response.status_code == 302
