@@ -1,7 +1,7 @@
 """Screens 4 and 5: the Roadmap and Completion (R9–R15, N2–N4)."""
 
 from flask import (Blueprint, abort, g, redirect, render_template, request,
-                   url_for)
+                   session, url_for)
 
 from ..data import roadmaps
 from ..rules import progress
@@ -71,6 +71,8 @@ def submit():
     except Exception:
         return _render(state, open_day=day_number, error=SAVE_FAILED,
                        typed_url=url), 500
+    # Shown once on the next page, so the mascot can celebrate the day.
+    session["just_finished_day"] = day_number
     return redirect(url_for("auth.home"))
 
 
@@ -92,15 +94,19 @@ def completion():
     # R15: only after day 10 is submitted.
     if not state["finished"]:
         return redirect(url_for("roadmap.show"))
+    session.pop("just_finished_day", None)
     return render_template(
         "completion.html", state=state,
         numbers=progress.completion_numbers(state),
+        mascot_line=progress.mascot_line(state),
     )
 
 
 def _render(state, open_day, error=None, notice=None, typed_url=""):
     opened = state["days"][open_day - 1] if open_day else None
+    just_finished = session.pop("just_finished_day", None)
     return render_template(
         "roadmap.html", state=state, opened=opened, error=error,
-        notice=notice, typed_url=typed_url,
+        notice=notice, typed_url=typed_url, just_finished=just_finished,
+        mascot_line=progress.mascot_line(state, just_finished),
     )

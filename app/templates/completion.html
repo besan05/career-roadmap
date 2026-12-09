@@ -2,17 +2,18 @@
 {% block title %}All 10 days done · Career Roadmap{% endblock %}
 {% block content %}
 <main class="wide" style="max-width:880px">
-  <section class="band" style="flex-direction:column;text-align:center;padding:44px 32px">
-    <svg role="img" aria-label="All days completed" width="96" height="96" viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="44" fill="#2E9C77"/><path d="M28 49l13 13 27-28" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="18" r="5" fill="#8E6BE8"/><circle cx="86" cy="14" r="4" fill="#3F5FD0"/><circle cx="88" cy="80" r="5" fill="#8E6BE8"/></svg>
+  <section class="band reveal" style="flex-direction:column;text-align:center;padding:40px 32px">
+    <img class="mascot-full" src="{{ url_for('static', filename='cat-full.svg') }}" alt="{{ mascot_name }}, the Career Roadmap cat, celebrating">
     <h1 style="font-size:40px">You finished all 10 days</h1>
     <p style="margin:0;max-width:560px;font-size:18px;color:#2E3757">You've built 10 days of real evidence for your portfolio, one link at a time.</p>
     <div class="journey" style="width:100%;max-width:560px">{% for day in state.days %}<span class="done"></span>{% endfor %}</div>
+    <div class="bubble celebrate"><strong>{{ mascot_name }}:</strong> {{ mascot_line }}</div>
   </section>
-  <section class="goal" style="padding:22px 26px">
+  <section class="goal reveal reveal-2" style="padding:22px 26px">
     <span class="goal-label">What you built · {{ state.roadmap.role_title }}</span>
     <strong style="font-size:20px">{{ state.roadmap.project_goal }}</strong>
   </section>
-  <div class="numbers">
+  <div class="numbers reveal reveal-3">
     <div class="number"><span>Started</span><strong>{{ numbers.started }}</strong></div>
     <div class="number"><span>Finished</span><strong>{{ numbers.finished }}</strong></div>
     <div class="number"><span>Days taken</span><strong>{{ numbers.days_taken }}</strong></div>
@@ -22,7 +23,116 @@
       <strong style="font-size:18px">What happens next</strong><br>
       <span style="color:#2E3757">The person running this test will open your final link and review your project.</span>
     </div>
-    <a class="button" href="{{ url_for('roadmap.show') }}">View my roadmap</a>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="button button-ghost" id="card-button">Download my card</button>
+      <a class="button" href="{{ url_for('roadmap.show') }}">View my roadmap</a>
+    </div>
   </section>
+  <section class="panel reveal reveal-3" id="card-panel" hidden style="display:flex;flex-direction:column;gap:12px;align-items:center">
+    <canvas id="share-card" width="1200" height="630" style="width:100%;max-width:720px;border-radius:18px;box-shadow:0 12px 30px rgba(63,95,208,.15)"></canvas>
+    <a class="button" id="card-download" download="my-career-roadmap.png" href="#">Save the image</a>
+    <span class="hint">Share it on LinkedIn with a link to your project.</span>
+  </section>
+  <div hidden id="card-data"
+       data-role="{{ state.roadmap.role_title }}"
+       data-goal="{{ state.roadmap.project_goal }}"
+       data-finished="{{ numbers.finished[:10] }}"
+       data-days="{{ numbers.days_taken }}"
+       data-cat="{{ url_for('static', filename='cat-full.svg') }}"></div>
 </main>
+<canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+<script>
+(function () {
+  // A shareable card, drawn in the browser: nothing is uploaded anywhere.
+  var button = document.getElementById("card-button");
+  var data = document.getElementById("card-data").dataset;
+  function wrap(ctx, text, x, y, width, lineHeight, maxLines) {
+    var words = text.split(" "), line = "", lines = 0;
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + " " + words[i] : words[i];
+      if (ctx.measureText(test).width > width && line) {
+        ctx.fillText(line, x, y); y += lineHeight; line = words[i];
+        if (++lines === maxLines - 1) { line = words.slice(i).join(" "); break; }
+      } else { line = test; }
+    }
+    if (ctx.measureText(line).width > width) {
+      while (ctx.measureText(line + "…").width > width) { line = line.slice(0, -1); }
+      line += "…";
+    }
+    ctx.fillText(line, x, y);
+  }
+  function draw(cat) {
+    var canvas = document.getElementById("share-card"), ctx = canvas.getContext("2d");
+    var bg = ctx.createLinearGradient(0, 0, 1200, 630);
+    bg.addColorStop(0, "#DDEBFF"); bg.addColorStop(1, "#F1E6FF");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 1200, 630);
+    // The winding road along the bottom, finished all the way.
+    ctx.lineCap = "round"; ctx.lineWidth = 34; ctx.strokeStyle = "#8E6BE8";
+    ctx.beginPath(); ctx.moveTo(-20, 560);
+    ctx.bezierCurveTo(200, 560, 220, 480, 420, 480);
+    ctx.bezierCurveTo(620, 480, 640, 570, 840, 560);
+    ctx.bezierCurveTo(980, 552, 1060, 500, 1230, 500); ctx.stroke();
+    ctx.lineWidth = 4; ctx.strokeStyle = "#FFFFFF"; ctx.setLineDash([14, 16]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.drawImage(cat, 860, 120, 280, 336);
+    ctx.fillStyle = "#3F5FD0"; ctx.font = "900 26px Nunito, sans-serif";
+    ctx.fillText("CAREER ROADMAP", 70, 100);
+    ctx.fillStyle = "#1B2340"; ctx.font = "900 58px Nunito, sans-serif";
+    ctx.fillText("I finished all 10 days!", 70, 180);
+    ctx.fillStyle = "#5326A6"; ctx.font = "900 40px Nunito, sans-serif";
+    wrap(ctx, data.role, 70, 248, 760, 46, 1);
+    ctx.fillStyle = "#2E3757"; ctx.font = "700 28px Nunito, sans-serif";
+    wrap(ctx, data.goal, 70, 310, 760, 38, 3);
+    ctx.fillStyle = "#56607A"; ctx.font = "800 24px Nunito, sans-serif";
+    ctx.fillText("10 days · 10 links of real work · finished " + data.finished, 70, 450);
+    document.getElementById("card-download").href = canvas.toDataURL("image/png");
+  }
+  button.addEventListener("click", function () {
+    var cat = new Image();
+    cat.onload = function () {
+      var fonts = document.fonts
+        ? Promise.all(["900 58px Nunito", "700 28px Nunito", "800 24px Nunito"].map(function (f) { return document.fonts.load(f); }))
+        : Promise.resolve();
+      fonts.catch(function () {}).then(function () {
+        draw(cat);
+        var panel = document.getElementById("card-panel");
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    };
+    cat.src = data.cat;
+  });
+})();
+</script>
+<script>
+(function () {
+  // A short burst of confetti, skipped for people who turn off motion.
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+  var canvas = document.getElementById("confetti");
+  var ctx = canvas.getContext("2d");
+  var colors = ["#8E6BE8", "#3F5FD0", "#2E9C77", "#FFD166", "#F29E4C", "#EADFFF"];
+  var pieces = [];
+  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+  resize(); addEventListener("resize", resize);
+  for (var i = 0; i < 160; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.6,
+      w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+      vx: -1.5 + Math.random() * 3, vy: 2 + Math.random() * 3.5,
+      a: Math.random() * Math.PI, va: -0.15 + Math.random() * 0.3,
+      c: colors[i % colors.length]
+    });
+  }
+  var start = performance.now();
+  (function frame(now) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.a += p.va;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    });
+    if (now - start < 4500) { requestAnimationFrame(frame); }
+    else { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  })(start);
+})();
+</script>
 {% endblock %}

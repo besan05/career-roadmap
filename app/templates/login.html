@@ -2,12 +2,13 @@
 {% block title %}Log in · Career Roadmap{% endblock %}
 {% block content %}
 <main class="auth">
-  <section class="auth-band">
+  <section class="auth-band reveal">
     <h1>Welcome back</h1>
     <p>Your plan is waiting where you left it.</p>
     <div class="alert alert-info">No dates, no deadlines. Each day opens when you submit the one before it.</div>
+    <img class="mascot-full" src="{{ url_for('static', filename='cat-full.svg') }}" alt="{{ mascot_name }}, the Career Roadmap cat, holding a book and a pencil">
   </section>
-  <section class="auth-card">
+  <section class="auth-card reveal reveal-2">
     <h2>Log in</h2>
     {% if error %}
     <div class="alert alert-error" role="alert">{{ error }}</div>

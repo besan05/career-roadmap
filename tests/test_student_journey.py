@@ -97,7 +97,7 @@ def test_new_roadmap_opens_on_day_1_with_days_2_to_10_locked(student):
 
     page = student.get("/roadmap").get_data(as_text=True)
 
-    assert "Your plan is ready" in page
+    assert "Day 1 is the easiest" in page
     assert "0/10" in page
     assert page.count("Locked") == 9
     assert "Choose a different plan" in page
@@ -282,3 +282,14 @@ def test_the_creator_cannot_open_student_screens(app, client):
 
     assert client.get("/roadmap").status_code == 403
     assert client.get("/choose").status_code == 403
+
+
+def test_the_cat_celebrates_the_day_just_finished(student):
+    start(student)
+    submit(student, 1)
+
+    first = student.get("/roadmap").get_data(as_text=True)
+    again = student.get("/roadmap").get_data(as_text=True)
+
+    assert "Day 1 done!" in first
+    assert "Day 1 done!" not in again  # shown once only

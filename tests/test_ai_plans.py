@@ -230,3 +230,16 @@ def test_fake_mode_refuses_a_non_it_posting(app, client):
 
     assert response.status_code == 422
     assert query(app, "SELECT * FROM roadmaps") == []
+
+
+def test_a_goal_that_repeats_by_day_10_is_cleaned(app, student, ai):
+    import json
+    plan = json.loads(saved("good_plan.json"))
+    plan["project_goal"] = ("By day 10, you will have built a tested "
+                            "task API, deployed online.")
+    ai([json.dumps(plan)], [])
+
+    paste(student)
+
+    goal = query(app, "SELECT project_goal FROM roadmaps")[0][0]
+    assert goal == "A tested task API, deployed online."

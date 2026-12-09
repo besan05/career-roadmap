@@ -6,13 +6,14 @@
   <title>{% block title %}Career Roadmap{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='cat-head.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="{{ url_for('auth.home') }}">
-      <svg class="brand-mark" aria-hidden="true" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="10" fill="#EADFFF"/><path d="M9 21l5-5 3.5 3.5L23 13" stroke="#5326A6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Career Roadmap</span>
+      <img class="brand-mark" src="{{ url_for('static', filename='cat-head.svg') }}" alt="">
+      <span>Career <span class="brand-accent">Roadmap</span></span>
       {% if current_user and current_user.role == 'creator' %}<span class="role-pill">Creator</span>{% endif %}
     </a>
     {% if current_user %}

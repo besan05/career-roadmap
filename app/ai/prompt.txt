@@ -16,7 +16,7 @@ Otherwise, design ONE practical project that shows the most important skills in 
 Answer with JSON only, no markdown fences and no text before or after it, in exactly this shape:
 {
   "role_title": "the junior job title from the posting, e.g. Junior Backend Developer",
-  "project_goal": "one sentence: what the student will have built by day 10",
+  "project_goal": "one sentence naming the finished project, starting with A or An, e.g. A tested REST API for a to-do app, deployed online. Do not start with By day 10",
   "days": [
     {"day": 1, "title": "short title", "instructions": "what to do in about 30 minutes", "expected_evidence": "the link to submit"},
     ... exactly 10 objects, day 1 to day 10, in order ...

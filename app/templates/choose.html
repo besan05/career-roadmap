@@ -2,15 +2,19 @@
 {% block title %}Choose your target · Career Roadmap{% endblock %}
 {% block content %}
 <main class="wide">
-  <section class="band">
+  <section class="band reveal">
     <div class="band-text">
       <h1>Let's build your plan</h1>
       <p style="margin:0;font-size:18px;color:#2E3757">Paste a real job posting and get 10 daily tasks of about 30 minutes, all aimed at one project you can show.</p>
     </div>
+    <div class="mascot-row" style="flex:0 1 380px">
+      <img class="mascot-head" src="{{ url_for('static', filename='cat-head.svg') }}" alt="{{ mascot_name }}, the Career Roadmap cat">
+      <div class="bubble"><strong>{{ mascot_name }}:</strong> {{ mascot_line }}</div>
+    </div>
   </section>
 
   {% if tries_left > 0 %}
-  <section class="panel" style="display:flex;flex-direction:column;gap:14px">
+  <section class="panel reveal reveal-2" style="display:flex;flex-direction:column;gap:14px">
     <span class="recommended">Recommended</span>
     <h2 style="font-size:26px">Paste a job posting</h2>
     {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
@@ -35,7 +39,7 @@
   <div class="divider">{% if ai_failed %}Start now with a ready-made role{% else %}or pick a ready-made role{% endif %}</div>
 
   {% if templates %}
-  <section class="template-grid">
+  <section class="template-grid reveal reveal-3">
     {% for template in templates %}
     <article class="template-card"{% if ai_failed %} style="border:2px solid var(--blue)"{% endif %}>
       <h3>{{ template.role_title }}</h3>
@@ -53,6 +57,68 @@
   <div class="panel">No ready-made roles are available right now. Ask the person who invited you.</div>
   {% endif %}
 </main>
+<div class="ai-overlay" id="ai-overlay" hidden role="status" aria-live="polite">
+  <div class="ai-card">
+    <svg class="ai-road" viewBox="0 0 600 170" aria-hidden="true">
+      <path id="ai-road-path" d="M20 120 C 90 120, 90 40, 160 40 S 230 120, 300 120 S 370 40, 440 40 S 510 120, 580 100" fill="none" stroke="#DDEBFF" stroke-width="22" stroke-linecap="round"/>
+      <path id="ai-road-ink" d="M20 120 C 90 120, 90 40, 160 40 S 230 120, 300 120 S 370 40, 440 40 S 510 120, 580 100" fill="none" stroke="#8E6BE8" stroke-width="22" stroke-linecap="round"/>
+      <g id="ai-stops"></g>
+      <g id="ai-pencil"><image href="{{ url_for('static', filename='cat-head.svg') }}" width="54" height="54" x="-27" y="-74"/>
+        <g transform="rotate(30)"><rect x="-4" y="-34" width="8" height="26" rx="1.5" fill="#FFD166" stroke="#E0A800"/><path d="M-4 -8 l4 9 l4 -9z" fill="#F6D9B5"/><path d="M-1.4 -2 l1.4 3 l1.4 -3z" fill="#1B2340"/></g>
+      </g>
+    </svg>
+    <h2 style="font-size:24px">{{ mascot_name }} is drawing your road…</h2>
+    <p id="ai-step" class="ai-step">Reading the job posting</p>
+    <p class="hint" style="margin:0">This takes up to a minute. Please keep this page open.</p>
+  </div>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("posting-form");
+  if (!form) { return; }
+  var overlay = document.getElementById("ai-overlay");
+  var steps = ["Reading the job posting", "Finding the skills they ask for",
+    "Choosing one project you can show", "Splitting it into 10 small days",
+    "Checking every day twice", "Almost there…"];
+  form.addEventListener("submit", function (event) {
+    if (event.defaultPrevented || !document.getElementById("posting").value.trim()) { return; }
+    overlay.hidden = false;
+    var path = document.getElementById("ai-road-path");
+    var ink = document.getElementById("ai-road-ink");
+    var pencil = document.getElementById("ai-pencil");
+    var stops = document.getElementById("ai-stops");
+    var total = path.getTotalLength();
+    ink.style.strokeDasharray = total; ink.style.strokeDashoffset = total;
+    for (var i = 0; i < 10; i++) {
+      var pt = path.getPointAtLength(total * (i + 0.5) / 10);
+      var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y); c.setAttribute("r", 0);
+      c.setAttribute("fill", "#FFFFFF"); c.setAttribute("stroke", "#3F5FD0"); c.setAttribute("stroke-width", 3);
+      c.dataset.at = (i + 0.5) / 10;
+      stops.appendChild(c);
+    }
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var started = performance.now(), cycle = 9000;
+    (function frame(now) {
+      // The road is drawn over ~9 seconds, then waits near the end.
+      var f = Math.min((now - started) / cycle, 0.96);
+      if (reduce) { f = 0.96; }
+      var at = path.getPointAtLength(total * f);
+      ink.style.strokeDashoffset = total * (1 - f);
+      pencil.setAttribute("transform", "translate(" + at.x + " " + at.y + ")");
+      stops.childNodes.forEach(function (c) {
+        if (f >= parseFloat(c.dataset.at)) { c.setAttribute("r", 9); }
+      });
+      if (!overlay.hidden) { requestAnimationFrame(frame); }
+    })(started);
+    var index = 0, label = document.getElementById("ai-step");
+    setInterval(function () {
+      index = Math.min(index + 1, steps.length - 1);
+      label.textContent = steps[index];
+    }, 2600);
+  });
+})();
+</script>
 <script>
 (function () {
   var box = document.getElementById("posting");
