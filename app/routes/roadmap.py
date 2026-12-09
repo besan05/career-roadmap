@@ -64,6 +64,11 @@ def submit():
                        typed_url=url), 400
     try:
         roadmaps.save_submission(g.current_user["id"], day_number, url)
+    except roadmaps.LinkAlreadyUsed as used:
+        message = (f"You already submitted this link on day "
+                   f"{used.day_number}. Share the work you did today.")
+        return _render(state, open_day=day_number, error=message,
+                       typed_url=url), 400
     except roadmaps.DayNotCurrent:
         state = progress.student_state(g.current_user["id"])
         return _render(state, open_day=state["current_day"],

@@ -27,6 +27,8 @@ def register_commands(app):
         create_invite_command,
         create_demo_command,
         check_template_command,
+        mark_reviewed_command,
+        reset_demo_command,
     ):
         app.cli.add_command(command)
 
@@ -119,6 +121,47 @@ def check_template_command(path):
             f"{path} is not a valid plan:\n- " + "\n- ".join(problems)
         )
     click.echo(f"{path} is a valid plan: {plan['role_title']}, 10 days.")
+
+
+@click.command("mark-reviewed")
+@click.argument("email")
+@with_appcontext
+def mark_reviewed_command(email):
+    """Record that the creator reviewed a finished student's project (R18)."""
+    from .rules import progress
+
+    email = _valid_email_or_refuse(email)
+    with _database_errors():
+        user = users.get_user_by_email(email)
+        if user is None or user["role"] != users.STUDENT:
+            raise _refusal(f"{email} is not a student account.")
+        state = progress.student_state(user["id"])
+        if state is None or not state["finished"]:
+            raise _refusal(f"{email} has not finished all 10 days yet.")
+        from .data import roadmaps
+        if not roadmaps.mark_reviewed(user["id"]):
+            raise _refusal(f"{email} is already marked as reviewed.")
+    click.echo(f"Marked {email} as reviewed in {_database_path()}.")
+
+
+@click.command("reset-demo")
+@with_appcontext
+def reset_demo_command():
+    """Delete the Demo Student's plan and links, for another rehearsal (D51)."""
+    from .data import roadmaps
+    from .data.db import get_connection
+    from contextlib import closing
+
+    with _database_errors():
+        with closing(get_connection()) as connection:
+            demo = connection.execute(
+                "SELECT id, email FROM users WHERE is_demo = 1"
+            ).fetchone()
+        if demo is None:
+            raise _refusal("There is no Demo Student. Run flask create-demo first.")
+        roadmaps.reset_demo_student(demo["id"])
+    click.echo(f"Reset the Demo Student ({demo['email']}) in "
+               f"{_database_path()}. They can choose a plan again.")
 
 
 def _valid_email_or_refuse(raw_email):

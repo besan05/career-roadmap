@@ -269,3 +269,26 @@ dialog::backdrop { background: rgba(27, 35, 64, 0.35); }
   content: "Not yet! Finish today first 😼"; position: absolute; right: 10px; top: 50%;
   transform: translateY(-50%); background: var(--text); color: var(--white); font-size: 13px;
   font-weight: 800; padding: 6px 10px; border-radius: 10px; white-space: nowrap; }
+
+/* Progress view (creator) */
+.progress-table { min-width: 1000px; }
+.progress-row { display: grid; grid-template-columns: 2fr 1.8fr 1.1fr 1.3fr 1.1fr .7fr .7fr;
+  gap: 12px; align-items: center; padding: 14px 24px; list-style: none; }
+.progress-row::-webkit-details-marker { display: none; }
+.progress-head { border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 800;
+  letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.progress-item { border-bottom: 1px solid #EEF2FA; }
+.progress-item > summary { cursor: pointer; }
+.progress-item > summary:hover { background: var(--page); }
+.progress-item[open] > summary { background: var(--page); }
+.progress-email { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.progress-email::before { content: "▸ "; color: var(--muted); }
+.progress-item[open] .progress-email::before { content: "▾ "; }
+.demo-pill { background: #FFF0C2; color: #6B4E00; font-size: 12px; font-weight: 800;
+  padding: 1px 8px; border-radius: 999px; }
+.mini-bar { height: 8px; background: #EEF2FA; border-radius: 999px; overflow: hidden; display: block; }
+.mini-bar span { display: block; height: 100%; background: var(--violet); border-radius: 999px; }
+.progress-links { margin: 0 24px 16px; background: var(--page); border-radius: 18px; padding: 14px 18px;
+  display: flex; flex-direction: column; gap: 6px; }
+.progress-link { display: grid; grid-template-columns: 70px 1fr 140px; gap: 12px; font-size: 15px; }
+.progress-link a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

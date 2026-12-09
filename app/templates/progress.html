@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Test progress · Career Roadmap{% endblock %}
+{% block content %}
+<main class="wide">
+  <div style="display:flex;flex-direction:column;gap:4px" class="reveal">
+    <h1 style="font-size:34px">Test progress</h1>
+    <span class="hint">Read only. Unlocking a day, marking reviewed and invite codes are scripts.</span>
+  </div>
+
+  {% if failed %}
+  <div class="alert alert-error" role="alert"><span><b>Couldn't load the progress table.</b> Nothing was changed. Reload the page; if it keeps failing, check the server log on PythonAnywhere.</span></div>
+  {% elif not rows %}
+  <section class="panel reveal" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;border-style:dashed">
+    <img class="mascot-head" src="{{ url_for('static', filename='cat-head.svg') }}" alt="">
+    <h2 style="font-size:24px">No students yet</h2>
+    <p style="margin:0;max-width:480px;color:#2E3757">Create invite codes with <code>flask create-invite</code>, then send one to each tester. Students show up here as soon as they sign up.</p>
+  </section>
+  {% else %}
+  <div class="numbers reveal reveal-2">
+    <div class="number" style="background:#DDEBFF;border:none"><span>Signed up</span><strong>{{ numbers.signed_up }}</strong></div>
+    <div class="number" style="background:#EADFFF;border:none"><span>Started a plan</span><strong>{{ numbers.started }}</strong></div>
+    <div class="number" style="background:#EAF7F1;border:none"><span>Finished 10 days</span><strong>{{ numbers.finished }}</strong></div>
+    <div class="number"><span>Reviewed</span><strong>{{ numbers.reviewed }}</strong></div>
+  </div>
+
+  <section class="panel reveal reveal-3" style="padding:0;overflow-x:auto">
+    <div class="progress-table">
+      <div class="progress-row progress-head">
+        <span>Student</span><span>Plan</span><span>Started</span><span>Current day</span><span>Last link</span><span>Days in</span><span>Reviewed</span>
+      </div>
+      {% for row in rows %}
+      <details class="progress-item">
+        <summary class="progress-row">
+          <span class="progress-email">{{ row.email }}{% if row.is_demo %} <span class="demo-pill">Demo</span>{% endif %}</span>
+          <span>{{ row.plan }}</span>
+          <span>{{ row.started }}</span>
+          <span style="display:flex;flex-direction:column;gap:4px"><strong>{{ row.current }}</strong>
+            <span class="mini-bar"><span style="width:{{ row.done * 10 }}%"></span></span></span>
+          <span>{{ row.last }}</span>
+          <span>{{ row.days_in }}</span>
+          <span style="font-weight:800;color:{% if row.reviewed %}#1F7A5A{% else %}#56607A{% endif %}">{% if row.reviewed %}Yes{% else %}No{% endif %}</span>
+        </summary>
+        <div class="progress-links">
+          <span class="goal-label" style="color:#3550B8">Evidence links</span>
+          {% for link in row.links %}
+          <div class="progress-link"><strong>Day {{ link.day }}</strong><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.url }}</a><span class="hint">{{ link.time }}</span></div>
+          {% else %}
+          <span class="hint">No links yet.</span>
+          {% endfor %}
+          {% if row.posting %}
+          <details><summary style="cursor:pointer;font-weight:800;color:#3F5FD0">Open the pasted job posting</summary>
+            <div class="posting-text" style="margin-top:8px">{{ row.posting }}</div></details>
+          {% endif %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

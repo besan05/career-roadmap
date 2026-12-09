@@ -67,6 +67,22 @@ class DayNotCurrent(Exception):
     """The day is locked or already has an active link (N3)."""
 
 
+class LinkAlreadyUsed(Exception):
+    """The same link was already submitted for an earlier day."""
+
+    def __init__(self, day_number):
+        super().__init__(day_number)
+        self.day_number = day_number
+
+
+def _same_link(url):
+    # "https://GitHub.com/me/repo/" and "https://github.com/me/repo" are
+    # the same work, so case in the address and a last "/" are ignored.
+    from urllib.parse import urlsplit
+    parts = urlsplit(url.strip())
+    return (parts.netloc.lower(), parts.path.rstrip("/"), parts.query)
+
+
 def save_submission(user_id, day_number, url):
     """Save the link for the student's current day.
 
@@ -88,6 +104,17 @@ def save_submission(user_id, day_number, url):
             ).fetchone()
             if current is None or current["day_number"] != day_number:
                 raise DayNotCurrent()
+            # Each day needs its own evidence: a link used before is refused.
+            earlier = connection.execute(
+                "SELECT d.day_number, s.url FROM submissions s"
+                " JOIN roadmap_days d ON d.id = s.roadmap_day_id"
+                " JOIN roadmaps r ON r.id = d.roadmap_id"
+                " WHERE r.user_id = ?",
+                (user_id,),
+            ).fetchall()
+            for row in earlier:
+                if _same_link(row["url"]) == _same_link(url):
+                    raise LinkAlreadyUsed(row["day_number"])
             # N4: the time comes from the server, never from the student.
             connection.execute(
                 "INSERT INTO submissions (roadmap_day_id, url, submitted_at)"
@@ -123,5 +150,53 @@ def delete_unstarted_roadmap(user_id):
             )
             connection.execute(
                 "DELETE FROM roadmaps WHERE id = ?", (roadmap["id"],)
+            )
+    return True
+
+
+def mark_reviewed(user_id):
+    """R18: set reviewed_at once. Returns False if it was already set."""
+    with closing(get_connection()) as connection:
+        with connection:
+            cursor = connection.execute(
+                "UPDATE roadmaps SET reviewed_at = ?"
+                " WHERE user_id = ? AND reviewed_at IS NULL",
+                (utc_now(), user_id),
+            )
+    return cursor.rowcount == 1
+
+
+def reset_demo_student(user_id):
+    """D51: delete the Demo Student's plan, days and links and reset the
+    tries. The caller has already checked that this user is the Demo
+    Student; the WHERE clause checks it again, so no real student's work
+    can ever be deleted (N3)."""
+    with closing(get_connection()) as connection:
+        with connection:
+            demo = connection.execute(
+                "SELECT id FROM users WHERE id = ? AND is_demo = 1",
+                (user_id,),
+            ).fetchone()
+            if demo is None:
+                return False
+            roadmap = connection.execute(
+                "SELECT id FROM roadmaps WHERE user_id = ?", (user_id,)
+            ).fetchone()
+            if roadmap is not None:
+                connection.execute(
+                    "DELETE FROM submissions WHERE roadmap_day_id IN"
+                    " (SELECT id FROM roadmap_days WHERE roadmap_id = ?)",
+                    (roadmap["id"],),
+                )
+                connection.execute(
+                    "DELETE FROM roadmap_days WHERE roadmap_id = ?",
+                    (roadmap["id"],),
+                )
+                connection.execute(
+                    "DELETE FROM roadmaps WHERE id = ?", (roadmap["id"],)
+                )
+            connection.execute(
+                "UPDATE users SET posting_attempts = 0 WHERE id = ?",
+                (user_id,),
             )
     return True
