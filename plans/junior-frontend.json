@@ -1,0 +1,67 @@
+{
+  "role_title": "Junior Frontend Developer",
+  "description": "Build and publish a responsive portfolio site with HTML, CSS and a little JavaScript.",
+  "project_goal": "A responsive portfolio website, live on GitHub Pages, with a projects section that loads its content from a JSON file.",
+  "days": [
+    {
+      "day": 1,
+      "title": "Set up your project and repository",
+      "instructions": "Create a GitHub repository called portfolio, clone it, and add an index.html with a heading and your name. Commit and push it.",
+      "expected_evidence": "A link to your GitHub repository showing index.html."
+    },
+    {
+      "day": 2,
+      "title": "Write the page structure",
+      "instructions": "Add semantic HTML sections: header, about, projects, contact and footer. Use real headings and short placeholder text. No styling yet.",
+      "expected_evidence": "A link to the commit that adds the five sections."
+    },
+    {
+      "day": 3,
+      "title": "Style it with CSS",
+      "instructions": "Create style.css. Choose two fonts and three colours, then style the header, text and spacing so the page reads well on a laptop.",
+      "expected_evidence": "A link to the commit that adds style.css."
+    },
+    {
+      "day": 4,
+      "title": "Make it responsive",
+      "instructions": "Use Flexbox or Grid and one media query so the page works at 375px and 1280px wide. Test it with your browser's device toolbar.",
+      "expected_evidence": "A link to the commit, plus a screenshot of the phone width in the README."
+    },
+    {
+      "day": 5,
+      "title": "Add the projects section from data",
+      "instructions": "Create projects.json with three projects (title, description, link). Write script.js that fetches the file and builds one card per project.",
+      "expected_evidence": "A link to the commit that adds projects.json and script.js."
+    },
+    {
+      "day": 6,
+      "title": "Add a simple interaction",
+      "instructions": "Add a filter or a light/dark toggle with JavaScript. Keep it small: one button and one function.",
+      "expected_evidence": "A link to the commit that adds the interaction."
+    },
+    {
+      "day": 7,
+      "title": "Make it accessible",
+      "instructions": "Add alt text to every image, check colour contrast, make sure every button works with the keyboard, and run Lighthouse's accessibility check.",
+      "expected_evidence": "A link to the commit, plus your Lighthouse accessibility score in the README."
+    },
+    {
+      "day": 8,
+      "title": "Publish it on GitHub Pages",
+      "instructions": "Turn on GitHub Pages for the repository and open the live address on your phone and laptop. Fix anything that breaks.",
+      "expected_evidence": "The live GitHub Pages link."
+    },
+    {
+      "day": 9,
+      "title": "Write the README",
+      "instructions": "Explain what the site is, how it is built, how to run it locally, and one thing you would improve next. Add a screenshot.",
+      "expected_evidence": "A link to the README on GitHub."
+    },
+    {
+      "day": 10,
+      "title": "Polish and share",
+      "instructions": "Fix the three weakest things you notice, check every link works, and write a two-line post you could share about the project.",
+      "expected_evidence": "The final live link to your portfolio."
+    }
+  ]
+}

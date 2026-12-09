@@ -26,6 +26,7 @@ def register_commands(app):
         create_creator_command,
         create_invite_command,
         create_demo_command,
+        check_template_command,
     ):
         app.cli.add_command(command)
 
@@ -97,6 +98,27 @@ def create_demo_command(email):
             email, password, role=users.STUDENT, is_demo=True, consented=True
         )
     _print_password("Demo Student", email, password)
+
+
+@click.command("check-template")
+@click.argument("path", type=click.Path(exists=True, dir_okay=False))
+def check_template_command(path):
+    """Check a role template file before students can use it (R6, R8)."""
+    import json
+
+    from .rules.plans import check_plan
+
+    try:
+        with open(path, encoding="utf-8") as file:
+            plan = json.load(file)
+    except json.JSONDecodeError as error:
+        raise click.ClickException(f"{path} is not valid JSON ({error}).")
+    problems = check_plan(plan)
+    if problems:
+        raise click.ClickException(
+            f"{path} is not a valid plan:\n- " + "\n- ".join(problems)
+        )
+    click.echo(f"{path} is a valid plan: {plan['role_title']}, 10 days.")
 
 
 def _valid_email_or_refuse(raw_email):

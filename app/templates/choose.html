@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Choose your target · Career Roadmap{% endblock %}
+{% block content %}
+<main class="wide">
+  <section class="band">
+    <div class="band-text">
+      <h1>Let's build your plan</h1>
+      <p style="margin:0;font-size:18px;color:#2E3757">Paste a real job posting and get 10 daily tasks of about 30 minutes, all aimed at one project you can show.</p>
+    </div>
+  </section>
+
+  {% block posting %}{% endblock %}
+
+  <div class="divider">{{ divider_text or "or pick a ready-made role" }}</div>
+
+  {% if templates %}
+  <section class="template-grid">
+    {% for template in templates %}
+    <article class="template-card"{% if strong_templates %} style="border:2px solid var(--blue)"{% endif %}>
+      <h3>{{ template.role_title }}</h3>
+      <p style="margin:0;color:#2E3757">{{ template.description }}</p>
+      <span class="hint">10 days · about 30 minutes a day</span>
+      <form method="post" action="{{ url_for('plan.use_template') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="template_id" value="{{ template.id }}">
+        <button type="submit" class="button" data-busy-group data-loading="Starting…">Use this plan</button>
+      </form>
+    </article>
+    {% endfor %}
+  </section>
+  {% else %}
+  <div class="panel">No ready-made roles are available right now. Ask the person who invited you.</div>
+  {% endif %}
+</main>
+{% endblock %}

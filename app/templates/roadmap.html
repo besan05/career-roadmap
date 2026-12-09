@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Your roadmap · Career Roadmap{% endblock %}
+{% block content %}
+{% set roadmap = state.roadmap %}
+<main class="wide">
+  <section class="band">
+    <div class="band-text">
+      <span class="eyebrow">Your target · {% if roadmap.source == 'posting' %}plan made from your job posting{% else %}from the {{ roadmap.role_title }} template{% endif %}</span>
+      <h1>{{ roadmap.role_title }}</h1>
+      <div class="goal">
+        <span class="goal-label">By day 10 you will have</span>
+        <strong>{{ roadmap.project_goal }}</strong>
+      </div>
+      <div class="band-actions">
+        {% if roadmap.source == 'posting' and roadmap.job_posting %}
+        <button type="button" class="button button-ghost" onclick="document.getElementById('posting-dialog').showModal()">View job posting</button>
+        {% endif %}
+        {% if state.can_choose_again %}
+        <form method="post" action="{{ url_for('roadmap.choose_again') }}" onsubmit="return confirm('Delete this plan and choose a different one?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="button button-ghost">Choose a different plan</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    <div class="ring" aria-label="{{ state.completed }} of 10 days done">
+      <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#FFFFFF" stroke-width="12"/>
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#8E6BE8" stroke-width="12" stroke-linecap="round"
+          stroke-dasharray="{{ (301.6 * state.completed / 10)|round(1) }} 301.6" transform="rotate(-90 60 60)"/>
+        <text x="60" y="58" text-anchor="middle" font-family="Nunito, sans-serif" font-size="26" font-weight="900" fill="#1B2340">{{ state.completed }}/10</text>
+        <text x="60" y="80" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13" font-weight="700" fill="#56607A">days done</text>
+      </svg>
+    </div>
+    <div style="flex:1 1 100%;display:flex;flex-direction:column;gap:4px">
+      <div class="journey">
+        {% for day in state.days %}<span class="{% if day.status == 'completed' %}done{% elif day.status == 'current' %}today{% endif %}"></span>{% endfor %}
+      </div>
+      <div class="journey-labels">{% for day in state.days %}<span>Day {{ day.number }}</span>{% endfor %}</div>
+    </div>
+  </section>
+
+  {% if state.completed == 0 and not notice %}
+  <div class="alert alert-ok">Your plan is ready. Each day takes about 30 minutes and unlocks the next one when you submit a link to your work. Start with day 1 below.</div>
+  {% endif %}
+  {% if notice %}<div class="alert alert-info" role="status">{{ notice }}</div>{% endif %}
+
+  <div class="columns">
+    <section class="today-card">
+      {% if opened and opened.status == 'current' %}
+        <span class="today-label">Today</span>
+        <span class="hint">Day {{ opened.number }} · about 30 minutes</span>
+        <h2>{{ opened.title }}</h2>
+        <p>{{ opened.instructions }}</p>
+        <div class="goal"><span class="goal-label">What to submit</span>{{ opened.expected_evidence }}</div>
+        {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+        <form id="submit-form" method="post" action="{{ url_for('roadmap.submit') }}" class="submit-box" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="day_number" value="{{ opened.number }}">
+          <div class="field{% if error %} has-error{% endif %}">
+            <label for="url">Link to your work</label>
+            <input id="url" name="url" type="url" value="{{ typed_url }}" placeholder="https://github.com/you/your-project">
+            <span class="hint">Make sure the link is viewable by your reviewer (e.g. Google Drive shared with view access).</span>
+            <span id="url-error" class="field-error" hidden>Please enter a valid link (e.g. https://...).</span>
+          </div>
+          <div style="margin-top:12px"><button type="submit" class="button" data-loading="Submitting…">Submit link</button></div>
+        </form>
+        <dialog id="confirm-dialog">
+          <h2 style="font-size:22px;margin-bottom:10px">Submit this link?</h2>
+          <p style="margin:0 0 18px">Once submitted, this cannot be edited. Submit?</p>
+          <div class="row-buttons">
+            <button type="button" class="button button-ghost" id="confirm-cancel">Cancel</button>
+            <button type="button" class="button" id="confirm-yes">Submit</button>
+          </div>
+        </dialog>
+      {% elif opened %}
+        <span class="today-label" style="background:#EAF7F1;color:#1F7A5A">✓ Completed</span>
+        <span class="hint">Day {{ opened.number }} · submitted {{ opened.submitted_at }}</span>
+        <h2>{{ opened.title }}</h2>
+        <p>{{ opened.instructions }}</p>
+        <div class="goal"><span class="goal-label">What to submit</span>{{ opened.expected_evidence }}</div>
+        <div class="submit-box"><strong>Your link:</strong> <a href="{{ opened.url }}" target="_blank" rel="noopener noreferrer">{{ opened.url }}</a></div>
+        {% if state.current_day %}<a href="{{ url_for('roadmap.show') }}">Back to today</a>{% endif %}
+      {% else %}
+        <span class="today-label" style="background:#EAF7F1;color:#1F7A5A">✓ All 10 days done</span>
+        <h2>Your roadmap, read-only</h2>
+        <p>Open any day on the right to see its task and the link you submitted.</p>
+        <a class="button" href="{{ url_for('roadmap.completion') }}" style="align-self:flex-start">Back to your summary</a>
+      {% endif %}
+    </section>
+
+    <nav class="days-list" aria-label="Your 10 days">
+      <h3>Your 10 days</h3>
+      {% for day in state.days %}
+        {% if day.status == 'locked' %}
+        <div class="day-row is-locked"><span class="day-icon locked" aria-hidden="true">🔒</span><span class="day-title">Day {{ day.number }} · {{ day.title }}<br><span class="day-meta">Locked</span></span></div>
+        {% else %}
+        <a class="day-row{% if day.status == 'current' %} is-current{% endif %}{% if opened and opened.number == day.number %} is-open{% endif %}" href="{{ url_for('roadmap.day', day_number=day.number) }}">
+          {% if day.status == 'completed' %}<span class="day-icon completed" aria-hidden="true">✓</span>{% else %}<span class="day-icon current" aria-hidden="true">{{ day.number }}</span>{% endif %}
+          <span class="day-title">Day {{ day.number }} · {{ day.title }}<br>
+            {% if day.status == 'completed' %}<span class="day-meta">Completed {{ day.submitted_at }}</span>{% else %}<span class="pill-today">Today</span>{% endif %}
+          </span>
+        </a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+  </div>
+
+  {% if roadmap.source == 'posting' and roadmap.job_posting %}
+  <dialog id="posting-dialog">
+    <h2 style="font-size:22px;margin-bottom:12px">The job posting you pasted</h2>
+    <div class="posting-text">{{ roadmap.job_posting }}</div>
+    <div class="row-buttons" style="margin-top:16px"><button type="button" class="button" onclick="this.closest('dialog').close()">Close</button></div>
+  </dialog>
+  {% endif %}
+</main>
+<script>
+(function () {
+  var form = document.getElementById("submit-form");
+  if (!form) { return; }
+  var dialog = document.getElementById("confirm-dialog");
+  var input = document.getElementById("url");
+  var message = document.getElementById("url-error");
+  var confirmed = false;
+  form.addEventListener("submit", function (event) {
+    if (confirmed) { return; }
+    event.preventDefault();
+    // R10: checked here and again on the server.
+    var ok = /^https?:\/\/[^\s.]+\.[^\s]+$/i.test(input.value.trim());
+    message.hidden = ok;
+    input.parentElement.classList.toggle("has-error", !ok);
+    if (ok) { dialog.showModal(); }
+  });
+  document.getElementById("confirm-cancel").onclick = function () { dialog.close(); };
+  document.getElementById("confirm-yes").onclick = function () {
+    confirmed = true;
+    dialog.close();
+    form.requestSubmit();
+  };
+})();
+</script>
+{% endblock %}

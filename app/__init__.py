@@ -60,7 +60,7 @@ def create_app(test_config=None):
 
 
 def _register_screens(app):
-    from .routes import auth, creator, guard, plan
+    from .routes import auth, creator, guard, plan, roadmap
 
     app.before_request(guard.load_current_user)
 
@@ -68,7 +68,7 @@ def _register_screens(app):
     def current_user_in_templates():
         return {"current_user": g.get("current_user")}
 
-    for blueprint in (auth.bp, plan.bp, creator.bp):
+    for blueprint in (auth.bp, plan.bp, roadmap.bp, creator.bp):
         app.register_blueprint(blueprint)
 
 

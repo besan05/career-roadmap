@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}All 10 days done · Career Roadmap{% endblock %}
+{% block content %}
+<main class="wide" style="max-width:880px">
+  <section class="band" style="flex-direction:column;text-align:center;padding:44px 32px">
+    <svg role="img" aria-label="All days completed" width="96" height="96" viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="44" fill="#2E9C77"/><path d="M28 49l13 13 27-28" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="18" r="5" fill="#8E6BE8"/><circle cx="86" cy="14" r="4" fill="#3F5FD0"/><circle cx="88" cy="80" r="5" fill="#8E6BE8"/></svg>
+    <h1 style="font-size:40px">You finished all 10 days</h1>
+    <p style="margin:0;max-width:560px;font-size:18px;color:#2E3757">You've built 10 days of real evidence for your portfolio, one link at a time.</p>
+    <div class="journey" style="width:100%;max-width:560px">{% for day in state.days %}<span class="done"></span>{% endfor %}</div>
+  </section>
+  <section class="goal" style="padding:22px 26px">
+    <span class="goal-label">What you built · {{ state.roadmap.role_title }}</span>
+    <strong style="font-size:20px">{{ state.roadmap.project_goal }}</strong>
+  </section>
+  <div class="numbers">
+    <div class="number"><span>Started</span><strong>{{ numbers.started }}</strong></div>
+    <div class="number"><span>Finished</span><strong>{{ numbers.finished }}</strong></div>
+    <div class="number"><span>Days taken</span><strong>{{ numbers.days_taken }}</strong></div>
+  </div>
+  <section class="panel" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+    <div style="flex:1 1 360px">
+      <strong style="font-size:18px">What happens next</strong><br>
+      <span style="color:#2E3757">The person running this test will open your final link and review your project.</span>
+    </div>
+    <a class="button" href="{{ url_for('roadmap.show') }}">View my roadmap</a>
+  </section>
+</main>
+{% endblock %}

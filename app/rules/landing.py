@@ -3,6 +3,7 @@
 from flask import g
 
 from ..data import users
+from . import progress
 
 
 def endpoint_for_current_user():
@@ -11,5 +12,9 @@ def endpoint_for_current_user():
         return "auth.login"
     if user["role"] == users.CREATOR:
         return "creator.progress"
-    # Tickets 06–09 send students with a plan to the Roadmap or Completion.
-    return "plan.choose"
+    state = progress.student_state(user["id"])
+    if state is None:
+        return "plan.choose"
+    if state["finished"]:
+        return "roadmap.completion"
+    return "roadmap.show"

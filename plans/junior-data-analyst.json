@@ -1,0 +1,67 @@
+{
+  "role_title": "Junior Data Analyst",
+  "description": "Clean a real public dataset and answer three questions with charts in a shared notebook.",
+  "project_goal": "A cleaned public dataset and a notebook on GitHub that answers three clear questions with charts and a short written summary.",
+  "days": [
+    {
+      "day": 1,
+      "title": "Pick a dataset and three questions",
+      "instructions": "Choose a public dataset (for example from Kaggle or data.gov) about something you care about. Write down three questions you want to answer with it.",
+      "expected_evidence": "A link to a README in a new GitHub repository with the dataset link and your three questions."
+    },
+    {
+      "day": 2,
+      "title": "Load and inspect the data",
+      "instructions": "Open the dataset in a Jupyter or Colab notebook with pandas. Show its size, column types, the first rows and how many values are missing.",
+      "expected_evidence": "A link to the notebook with these first checks."
+    },
+    {
+      "day": 3,
+      "title": "Clean the data",
+      "instructions": "Fix column names, types and missing values, and remove duplicates. Write one sentence per change explaining why.",
+      "expected_evidence": "A link to the notebook section that cleans the data."
+    },
+    {
+      "day": 4,
+      "title": "Describe the data",
+      "instructions": "Calculate summary statistics for the columns that matter to your questions, and note two things that surprised you.",
+      "expected_evidence": "A link to the notebook section with the statistics and notes."
+    },
+    {
+      "day": 5,
+      "title": "Answer question 1",
+      "instructions": "Use grouping or filtering to answer your first question, and make one clear chart with a title and labelled axes.",
+      "expected_evidence": "A link to the notebook section answering question 1."
+    },
+    {
+      "day": 6,
+      "title": "Answer question 2",
+      "instructions": "Answer your second question with a different kind of chart, and write two sentences on what it shows.",
+      "expected_evidence": "A link to the notebook section answering question 2."
+    },
+    {
+      "day": 7,
+      "title": "Answer question 3",
+      "instructions": "Answer your third question. If you can, compare two groups or two time periods.",
+      "expected_evidence": "A link to the notebook section answering question 3."
+    },
+    {
+      "day": 8,
+      "title": "Check your work",
+      "instructions": "Re-run the whole notebook from the start, check every number once more, and fix any chart that could mislead.",
+      "expected_evidence": "A link to the notebook after a clean full run."
+    },
+    {
+      "day": 9,
+      "title": "Write the summary",
+      "instructions": "Add a short summary at the top: the three answers in plain words, the limits of the data, and one next question.",
+      "expected_evidence": "A link to the notebook with the summary at the top."
+    },
+    {
+      "day": 10,
+      "title": "Publish and share",
+      "instructions": "Export the key charts into the README, explain how to run the notebook, and make the repository public.",
+      "expected_evidence": "The link to your public GitHub repository."
+    }
+  ]
+}
