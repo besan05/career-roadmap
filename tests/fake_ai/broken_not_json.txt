@@ -1,0 +1,1 @@
+Sure! Day 1: make a repo. Day 2: learn Flask.

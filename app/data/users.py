@@ -156,3 +156,14 @@ def create_student_with_invite(email, password, code_hash):
                 # transaction is rolled back, so no account is left.
                 raise InviteCodeUsed()
     return user_id
+
+
+def count_posting_attempt(user_id):
+    """Add one counted posting try, never past 3 (R5, D57)."""
+    with closing(get_connection()) as connection:
+        with connection:
+            connection.execute(
+                "UPDATE users SET posting_attempts = posting_attempts + 1"
+                " WHERE id = ? AND posting_attempts < 3",
+                (user_id,),
+            )
