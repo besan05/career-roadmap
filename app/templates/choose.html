@@ -9,14 +9,35 @@
     </div>
   </section>
 
-  {% block posting %}{% endblock %}
+  {% if tries_left > 0 %}
+  <section class="panel" style="display:flex;flex-direction:column;gap:14px">
+    <span class="recommended">Recommended</span>
+    <h2 style="font-size:26px">Paste a job posting</h2>
+    {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+    <form id="posting-form" method="post" action="{{ url_for('plan.use_posting') }}" style="display:flex;flex-direction:column;gap:12px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="posting" class="sr-only">Job posting</label>
+        <textarea id="posting" name="posting" maxlength="{{ max_length }}" placeholder="Paste the full job posting here: the role, what you would do, and the skills they ask for.">{{ posting }}</textarea>
+      </div>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px" class="hint">
+        <span><strong>{{ tries_left }} of 3</strong> posting tries left</span>
+        <span><span id="posting-count">{{ "{:,}".format(posting|length) }}</span> / {{ "{:,}".format(max_length) }} characters</span>
+      </div>
+      <div id="posting-loading" class="alert alert-info" hidden>Building your 10-day plan. This takes up to a minute. Please keep this page open.</div>
+      <div><button type="submit" class="button" data-busy-group data-loading="Building your plan…">Create my plan</button></div>
+    </form>
+  </section>
+  {% else %}
+  <div class="alert alert-info">You've used all 3 posting tries. Pick a role below to start.</div>
+  {% endif %}
 
-  <div class="divider">{{ divider_text or "or pick a ready-made role" }}</div>
+  <div class="divider">{% if ai_failed %}Start now with a ready-made role{% else %}or pick a ready-made role{% endif %}</div>
 
   {% if templates %}
   <section class="template-grid">
     {% for template in templates %}
-    <article class="template-card"{% if strong_templates %} style="border:2px solid var(--blue)"{% endif %}>
+    <article class="template-card"{% if ai_failed %} style="border:2px solid var(--blue)"{% endif %}>
       <h3>{{ template.role_title }}</h3>
       <p style="margin:0;color:#2E3757">{{ template.description }}</p>
       <span class="hint">10 days · about 30 minutes a day</span>
@@ -32,4 +53,17 @@
   <div class="panel">No ready-made roles are available right now. Ask the person who invited you.</div>
   {% endif %}
 </main>
+<script>
+(function () {
+  var box = document.getElementById("posting");
+  if (!box) { return; }
+  var count = document.getElementById("posting-count");
+  box.addEventListener("input", function () {
+    count.textContent = box.value.length.toLocaleString("en-US");
+  });
+  document.getElementById("posting-form").addEventListener("submit", function () {
+    document.getElementById("posting-loading").hidden = false;
+  });
+})();
+</script>
 {% endblock %}

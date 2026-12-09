@@ -1,0 +1,66 @@
+{
+  "role_title": "Junior Backend Developer",
+  "project_goal": "A small task-manager REST API in Python and Flask, with tests and documentation, deployed online.",
+  "days": [
+    {
+      "day": 1,
+      "title": "Create the project repository",
+      "instructions": "Create a public GitHub repository called task-api with a README that says what the API will do. Clone it and add a .gitignore for Python.",
+      "expected_evidence": "A link to the new repository."
+    },
+    {
+      "day": 2,
+      "title": "Say hello with Flask",
+      "instructions": "Follow the Flask quickstart (flask.palletsprojects.com) to make a /health route that returns JSON. Run it locally and commit.",
+      "expected_evidence": "A link to the commit with app.py."
+    },
+    {
+      "day": 3,
+      "title": "Design the data",
+      "instructions": "Write down the fields of a task (title, done, created_at) in the README, then create a SQLite table for it using the Python sqlite3 documentation.",
+      "expected_evidence": "A link to the commit with schema.sql."
+    },
+    {
+      "day": 4,
+      "title": "Create and list tasks",
+      "instructions": "Add POST /tasks and GET /tasks routes that save and read tasks from SQLite. Test them with curl or Postman.",
+      "expected_evidence": "A link to the commit with the two routes."
+    },
+    {
+      "day": 5,
+      "title": "Update and delete tasks",
+      "instructions": "Add PATCH /tasks/<id> and DELETE /tasks/<id>. Return 404 with a clear JSON message when a task does not exist.",
+      "expected_evidence": "A link to the commit with the new routes."
+    },
+    {
+      "day": 6,
+      "title": "Validate the input",
+      "instructions": "Refuse an empty title or a title over 200 characters with a 400 error and a helpful message.",
+      "expected_evidence": "A link to the commit with the validation."
+    },
+    {
+      "day": 7,
+      "title": "Write tests",
+      "instructions": "Use the pytest getting-started guide to write tests for creating, listing and deleting a task, and for one invalid input.",
+      "expected_evidence": "A link to the tests folder on GitHub."
+    },
+    {
+      "day": 8,
+      "title": "Document the API",
+      "instructions": "Add a table of every endpoint, its method, an example request and an example response to the README.",
+      "expected_evidence": "A link to the README section."
+    },
+    {
+      "day": 9,
+      "title": "Deploy it",
+      "instructions": "Deploy the API on PythonAnywhere's free plan using their Flask help page, and check /health from your browser.",
+      "expected_evidence": "The live link to /health."
+    },
+    {
+      "day": 10,
+      "title": "Polish and share",
+      "instructions": "Fix the weakest part you can find, add a screenshot of a test run to the README, and write a two-line post about what you built.",
+      "expected_evidence": "The final link to your repository."
+    }
+  ]
+}

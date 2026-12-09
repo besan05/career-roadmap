@@ -32,6 +32,8 @@ def create_app(test_config=None):
         SECRET_KEY=os.environ.get("SECRET_KEY"),
         DATABASE_PATH=os.environ.get("DATABASE_PATH"),
         APP_ENV=os.environ.get("APP_ENV", "dev"),
+        # tools.md: "fake" uses saved answers, "real" calls Gemini and Groq.
+        AI_MODE=os.environ.get("AI_MODE", "fake"),
         # R2: a login lasts 7 days or until Log out.
         PERMANENT_SESSION_LIFETIME=timedelta(days=7),
         SESSION_COOKIE_HTTPONLY=True,
